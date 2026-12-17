@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Mission HQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1330; --panel:#18214a; --panel2:#212c5e; --line:#2e3a75;
+    --yellow:#ffc83d; --blue:#4d8dff; --green:#2fd38b; --red:#ff5d6c; --purple:#a77bff; --text:#eef2ff; --muted:#9aa6d6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Nunito",system-ui,sans-serif;color:var(--text);background:var(--bg);
+    background-image:radial-gradient(circle at 20% 10%,#1d2a6b 0,transparent 40%),radial-gradient(circle at 90% 80%,#2a1d6b 0,transparent 40%);min-height:100vh}
+  h1,h2,h3,.fred{font-family:"Fredoka",sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:20px 16px 80px}
+  #stars{position:fixed;inset:0;z-index:-1;pointer-events:none}
+
+  header{text-align:center;padding:18px 0 8px}
+  .logo{font-size:56px;line-height:1;animation:bob 3s ease-in-out infinite;display:inline-block}
+  @keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+  h1{font-size:clamp(30px,6vw,46px);margin:6px 0 2px;letter-spacing:.5px}
+  h1 span{color:var(--yellow)}
+  .tagline{color:var(--muted);margin:0}
+
+  .pilot{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:16px 18px;margin:18px 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;cursor:pointer;user-select:none}
+  .pilot-info{flex:1;min-width:200px}
+  .pilot-name{font-family:"Fredoka",system-ui,sans-serif;font-size:22px;background:none;border:none;color:var(--text);border-bottom:2px dashed var(--line);width:100%;padding:2px 0;outline:none}
+  .pilot-name:focus{border-bottom-color:var(--yellow)}
+  .rank{color:var(--yellow);font-weight:800;margin-top:4px;font-size:15px}
+  .xpbar{height:14px;background:#0a0f28;border-radius:10px;overflow:hidden;margin-top:8px;border:1px solid var(--line)}
+  .xpfill{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--yellow));border-radius:10px;transition:width .8s cubic-bezier(.2,1.4,.4,1)}
+  .xptext{font-size:13px;color:var(--muted);margin-top:4px}
+
+  nav{display:flex;gap:8px;margin:8px 0 18px;background:var(--panel);padding:6px;border-radius:16px;border:2px solid var(--line)}
+  nav button{flex:1;font-family:"Fredoka",system-ui,sans-serif;font-size:17px;padding:10px 8px;border:none;border-radius:12px;background:none;color:var(--muted);cursor:pointer;transition:.2s}
+  nav button.on{background:var(--yellow);color:#1b1b3a}
+  .tab{display:none}.tab.on{display:block;animation:fade .3s}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}}
+
+  /* Missions */
+  .mission{background:var(--panel);border:2px solid var(--line);border-radius:20px;margin-bottom:14px;overflow:hidden;transition:.25s}
+  .mission.locked{opacity:.55}
+  .mission.done{border-color:var(--green)}
+  .mhead{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer}
+  .micon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;background:var(--panel2)}
+  .mission.done .micon{background:var(--green)}
+  .mtitle{flex:1}
+  .mtitle .num{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:1px;text-transform:uppercase}
+  .mtitle h3{margin:0;font-size:21px}
+  .stars{color:var(--yellow);font-size:14px}
+  .xp{font-family:"Fredoka",system-ui,sans-serif;background:var(--panel2);padding:5px 10px;border-radius:20px;font-size:14px;color:var(--yellow);white-space:nowrap}
+  .mbody{display:none;padding:0 16px 16px}
+  .mission.open .mbody{display:block;animation:fade .3s}
+  .goal{background:#0f1840;border-radius:14px;padding:12px 14px;font-size:17px;margin-bottom:10px}
+  .goal b{color:var(--yellow)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btn{font-family:"Fredoka",system-ui,sans-serif;font-size:16px;border:none;border-radius:14px;padding:10px 16px;cursor:pointer;transition:transform .1s}
+  .btn:active{transform:scale(.95)}
+  .b-hint{background:var(--panel2);color:var(--text)}
+  .b-bonus{background:var(--purple);color:white}
+  .b-done{background:var(--green);color:#082a1c}
+  .b-undo{background:none;color:var(--muted);text-decoration:underline;padding:10px 4px}
+  .reveal{display:none;margin-top:10px;padding:10px 14px;border-radius:12px;font-size:15.5px}
+  .reveal.show{display:block;animation:fade .3s}
+  .hintbox{background:#13305f;border-left:4px solid var(--blue)}
+  .bonusbox{background:#2b1d5e;border-left:4px solid var(--purple)}
+  .lockmsg{color:var(--muted);font-size:15px}
+  textarea{width:100%;min-height:70px;border-radius:12px;border:2px solid var(--line);background:#0f1840;color:var(--text);font-family:inherit;font-size:15px;padding:10px;margin-top:6px}
+  label.small{font-size:13px;color:var(--muted);font-weight:800;display:block;margin-top:8px}
+
+  /* Badges */
+  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+  .badge{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 8px;text-align:center;filter:grayscale(1);opacity:.45;transition:.3s}
+  .badge.got{filter:none;opacity:1;border-color:var(--yellow);box-shadow:0 0 0 4px rgba(255,200,61,.12)}
+  .badge .e{font-size:40px}
+  .badge .n{font-family:"Fredoka",system-ui,sans-serif;font-size:15px;margin-top:4px}
+  .badge .d{font-size:12px;color:var(--muted)}
+
+  /* Setup */
+  .stage{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:14px}
+  .stage h3{margin:0 0 8px;font-size:20px;display:flex;align-items:center;gap:8px}
+  .chk{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:10px;cursor:pointer;font-size:16px}
+  .chk:hover{background:var(--panel2)}
+  .chk input{width:22px;height:22px;accent-color:var(--green);flex-shrink:0;margin-top:1px}
+  .chk.ok span{text-decoration:line-through;color:var(--muted)}
+  .warn{background:#4a1626;border-left:4px solid var(--red);padding:10px 14px;border-radius:12px;margin:8px 0;font-size:15px}
+  .note{color:var(--muted);font-size:14px}
+
+  /* Toast + confetti */
+  #toast{position:fixed;left:50%;top:24px;transform:translate(-50%,calc(-100% - 60px));background:var(--yellow);color:#1b1b3a;font-family:"Fredoka",system-ui,sans-serif;font-size:20px;padding:14px 22px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .4s cubic-bezier(.2,1.5,.4,1);z-index:50;text-align:center;max-width:90vw}
+  #toast.show{transform:translate(-50%,0)}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
+  .reset{background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<canvas id="confetti"></canvas>
+<div id="toast"></div>
+
+<div class="wrap">
+  <header>
+    <div class="logo">🤖</div>
+    <h1>Robot <span>Mission</span> HQ</h1>
+    <p class="tagline">Build it. Code it. Beat every mission.</p>
+  </header>
+
+  <section class="pilot">
+    <div class="avatar" id="avatar" title="Tap to change">🦾</div>
+    <div class="pilot-info">
+      <input class="pilot-name" id="pilotName" placeholder="Type your engineer name..." maxlength="24">
+      <div class="rank" id="rank">Rank: Rookie</div>
+      <div class="xpbar"><div class="xpfill" id="xpfill"></div></div>
+      <div class="xptext" id="xptext">0 XP</div>
+    </div>
+  </section>
+
+  <nav>
+    <button class="on" data-tab="missions">🚀 Missions</button>
+    <button data-tab="badges">🏅 Badges</button>
+    <button data-tab="setup">🔧 Build</button>
+  </nav>
+
+  <div class="tab on" id="tab-missions"><div id="missionList"></div></div>
+  <div class="tab" id="tab-badges"><div class="badges" id="badgeList"></div></div>
+  <div class="tab" id="tab-setup"><div id="setupList"></div></div>
+
+  <footer>
+    Progress saves on this device. <button class="reset" id="reset">Reset everything</button>
+  </footer>
+</div>
+
+<script>
+const MISSIONS = [
+  {id:"lights", icon:"💡", title:"Light Show", stars:1, xp:50,
+   goal:"Make the robot's lights flash in a pattern <b>you</b> invent.",
+   hint:"Look for a <b>repeat</b> block. Put a light-on block, a wait block, then a light-off block inside it.",
+   bonus:"Make it flash a secret message in Morse code. Short flash = dot, long flash = dash."},
+  {id:"beep", icon:"🎵", title:"Beep Beep", stars:1, xp:50,
+   goal:"Make the robot play a tune with its buzzer.",
+   hint:"Each note is one block. Change the pitch and how long it plays.",
+   bonus:"Play your tune while the lights flash along to it."},
+  {id:"square", icon:"🟨", title:"Square Dance", stars:2, xp:100,
+   goal:"Drive in a perfect square and stop right where you started.",
+   hint:"A square is <b>forward, turn</b>, done 4 times. Tweak how long it turns until the corners look right.",
+   bonus:"Do the square <b>sliding sideways</b>, without turning at all. Only Mecanum wheels can do that!"},
+  {id:"crab", icon:"🦀", title:"Crab Walk", stars:2, xp:100,
+   goal:"Drive sideways like a crab, left then right, without turning.",
+   hint:"Find the block that moves the car left or right.",
+   bonus:"Drive diagonally. Can you draw a diamond on the floor?"},
+  {id:"crash", icon:"🧱", title:"Don't Crash!", stars:2, xp:150,
+   goal:"Drive towards a wall and <b>stop before you hit it</b>, using the ultrasonic eyes.",
+   hint:"Use: <b>if</b> distance &lt; 15 cm, <b>then</b> stop. Put it inside a <b>forever</b> loop.",
+   bonus:"Instead of stopping, look left and right, then drive the clear way."},
+  {id:"line", icon:"〰️", title:"Line Rider", stars:3, xp:200,
+   goal:"Stick black tape on white card in a loop. Make the robot follow the line all the way round.",
+   hint:"The line sensor underneath can tell black from white. If the line goes left, turn left!",
+   bonus:"Add a sharp bend or a figure 8. Can your robot still follow it?"},
+  {id:"claw", icon:"🦾", title:"The Claw", stars:2, xp:150,
+   goal:"Use the robot arm to pick up a Lego brick, lift it high, and put it back down.",
+   hint:"Open the claw, lower the arm, close the claw, then lift. One step at a time!",
+   bonus:"Stack two Lego bricks on top of each other."},
+  {id:"delivery", icon:"📦", title:"Delivery Job", stars:3, xp:250,
+   goal:"Pick up an object and deliver it to a box on the other side of the room.",
+   hint:"Do it with the app first. Then write down each move and turn them into blocks.",
+   bonus:"Make your program do the whole delivery <b>by itself</b>. Time it against app-driving!"},
+  {id:"maze", icon:"🌀", title:"Maze Escape", stars:3, xp:300,
+   goal:"Build a maze out of books or cardboard. Get the robot out on its own.",
+   hint:"Start with your Don't Crash code: when you see a wall, turn and try a new way.",
+   bonus:"Make it escape a maze it has never seen before."},
+  {id:"boss", icon:"👑", title:"BOSS: Invent a Mission", stars:4, xp:500, boss:true,
+   goal:"Create your own mission. Write the goal, a hint and a bonus. Then beat it, and challenge someone else!"}
+];
+const BADGES = [
+  {id:"first", e:"⭐", n:"First Mission", d:"Beat 1 mission", test:s=>done(s)>=1},
+  {id:"bright", e:"💡", n:"Bright Spark", d:"Beat Light Show", test:s=>s.done.lights},
+  {id:"driver", e:"🏎️", n:"Driver", d:"Beat Square Dance", test:s=>s.done.square},
+  {id:"crab", e:"🦀", n:"Sideways Pro", d:"Beat Crab Walk", test:s=>s.done.crab},
+  {id:"sensor", e:"👀", n:"Sensor Master", d:"Beat Don't Crash", test:s=>s.done.crash},
+  {id:"claw", e:"🦾", n:"Claw Boss", d:"Beat The Claw", test:s=>s.done.claw},
+  {id:"bonus", e:"💜", n:"Overachiever", d:"Do 3 bonus challenges", test:s=>Object.keys(s.bonus).length>=3},
+  {id:"half", e:"🔥", n:"Halfway Hero", d:"Beat 5 missions", test:s=>done(s)>=5},
+  {id:"builder", e:"🔧", n:"Master Builder", d:"Tick off the whole build", test:s=>buildDone(s)},
+  {id:"champ", e:"🏆", n:"Robot Champion", d:"Beat every mission", test:s=>done(s)>=MISSIONS.length},
+];
+const RANKS = [[0,"Rookie"],[150,"Apprentice Builder"],[400,"Junior Engineer"],[800,"Robot Engineer"],[1300,"Chief Engineer"],[1900,"Robot Master"]];
+const SETUP = [
+  {t:"🌙 Night before (grown-up)", items:[
+    "Charge both 18650 batteries",
+    "Install the ACEBOTT app on the phone or iPad",
+    "Open ACECode in Chrome (acebott.com/acecode)",
+    "Plug in the brain board and check it connects",
+    "Sort the screws into an egg carton"]},
+  {t:"🚗 Day 1: build the car", warn:"The wheels go in an <b>X pattern</b>! Copy the booklet picture exactly, or the car will spin.", items:[
+    "Screw the 4 motors onto the bottom plate",
+    "Add the big board, then the brain board on top",
+    "Plug in the motor wires (match the colours!)",
+    "Add the eyes (front) and line sensor (underneath)",
+    "Put in the battery holder",
+    "Put on the 4 wheels in the X pattern",
+    "Tidy the wires with cable ties"]},
+  {t:"📱 Make it drive", items:[
+    "Batteries in (match + and −), switch on",
+    "Try the remote control",
+    "Join the ACEBOTT Wi-Fi on the phone",
+    "Open the ACEBOTT app and drive!"]},
+  {t:"🦾 Day 2: build the arm", warn:"Set each arm motor to its <b>middle position</b> before attaching anything to it!", items:[
+    "Do the middle-position step for the servos",
+    "Build the arm, checking each piece faces the right way",
+    "Take a photo after each joint",
+    "Test each joint gently in the app",
+    "Pick something up!"]}
+];
+
+const KEY="robotMissionHQ.v1";
+const AVATARS=["🦾","🤖","👾","🚀","🦖","🐙","🧠","⚡"];
+let S = load();
+function blank(){return {name:"",avatar:0,done:{},bonus:{},open:"lights",setup:{},custom:{goal:"",hint:"",bonus:""}}}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));return v?Object.assign(blank(),v):blank()}catch(e){return blank()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function done(s){return Object.keys(s.done).length}
+function totalItems(){return SETUP.reduce((a,g)=>a+g.items.length,0)}
+function buildDone(s){return Object.keys(s.setup).length>=totalItems()}
+function xp(){let x=0;MISSIONS.forEach(m=>{if(S.done[m.id])x+=m.xp;if(S.bonus[m.id])x+=Math.round(m.xp/2)});x+=Object.keys(S.setup).length*10;return x}
+function rankFor(x){let r=RANKS[0],n=null;for(let i=0;i<RANKS.length;i++){if(x>=RANKS[i][0]){r=RANKS[i];n=RANKS[i+1]||null}}return {r,n}}
+
+const $=id=>document.getElementById(id);
+
+function renderPilot(){
+  $("pilotName").value=S.name; $("avatar").textContent=AVATARS[S.avatar];
+  const x=xp(), {r,n}=rankFor(x);
+  $("rank").textContent="Rank: "+r[1];
+  const pct=n?((x-r[0])/(n[0]-r[0]))*100:100;
+  $("xpfill").style.width=Math.min(100,pct)+"%";
+  $("xptext").textContent=x+" XP"+(n?" · "+(n[0]-x)+" XP to "+n[1]:" · Top rank!");
+}
+function unlocked(i){return i===0||S.done[MISSIONS[i-1].id]}
+function renderMissions(){
+  $("missionList").innerHTML=MISSIONS.map((m,i)=>{
+    const lock=!unlocked(i), d=S.done[m.id], open=S.open===m.id&&!lock;
+    return `<div class="mission ${lock?"locked":""} ${d?"done":""} ${open?"open":""}" data-id="${m.id}">
+      <div class="mhead" data-act="toggle">
+        <div class="micon">${lock?"🔒":d?"✅":m.icon}</div>
+        <div class="mtitle"><div class="num">Mission ${i+1}</div><h3>${m.title}</h3>
+          <div class="stars">${"★".repeat(m.stars)}${"☆".repeat(4-m.stars)}</div></div>
+        <div class="xp">+${m.xp} XP</div>
+      </div>
+      <div class="mbody">${lock?`<div class="lockmsg">🔒 Beat Mission ${i} to unlock this one.</div>`:missionBody(m,d)}</div>
+    </div>`}).join("");
+}
+function esc(t){return (t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function missionBody(m,d){
+  if(m.boss){
+    return `<div class="goal"><b>Goal:</b> ${m.goal}</div>
+      <label class="small">MY MISSION GOAL</label><textarea data-custom="goal" placeholder="e.g. Knock down a tower of cups with the claw...">${esc(S.custom.goal)}</textarea>
+      <label class="small">MY HINT</label><textarea data-custom="hint" placeholder="A clue to help someone else...">${esc(S.custom.hint)}</textarea>
+      <label class="small">MY BONUS CHALLENGE</label><textarea data-custom="bonus" placeholder="Make it even harder...">${esc(S.custom.bonus)}</textarea>
+      <div class="row">${d?`<button class="btn b-undo" data-act="undo">Undo</button>`:`<button class="btn b-done" data-act="done">👑 I beat my own mission!</button>`}</div>`;
+  }
+  return `<div class="goal"><b>Goal:</b> ${m.goal}</div>
+    <div class="row">
+      <button class="btn b-hint" data-act="hint">💡 Show hint</button>
+      <button class="btn b-bonus" data-act="bonus">⚡ Bonus challenge</button>
+    </div>
+    <div class="reveal hintbox">${m.hint}</div>
+    <div class="reveal bonusbox">${m.bonus}<div class="row">${S.bonus[m.id]?`<span>💜 Bonus done! +${Math.round(m.xp/2)} XP</span>`:`<button class="btn b-bonus" data-act="bonusdone">I did the bonus! +${Math.round(m.xp/2)} XP</button>`}</div></div>
+    <div class="row">${d?`<span style="color:var(--green);font-weight:800;padding:10px 0">✅ Mission complete!</span><button class="btn b-undo" data-act="undo">Undo</button>`:`<button class="btn b-done" data-act="done">✅ Mission complete!</button>`}</div>`;
+}
+function renderBadges(){
+  $("badgeList").innerHTML=BADGES.map(b=>`<div class="badge ${b.test(S)?"got":""}"><div class="e">${b.e}</div><div class="n">${b.n}</div><div class="d">${b.d}</div></div>`).join("");
+}
+function renderSetup(){
+  let k=0;
+  $("setupList").innerHTML=SETUP.map(g=>`<div class="stage"><h3>${g.t}</h3>${g.warn?`<div class="warn">⚠️ ${g.warn}</div>`:""}${g.items.map(it=>{const id="s"+(k++);return `<label class="chk ${S.setup[id]?"ok":""}"><input type="checkbox" data-setup="${id}" ${S.setup[id]?"checked":""}><span>${it}</span></label>`}).join("")}</div>`).join("")
+   +`<p class="note">Each tick is worth +10 XP. Need more detail? Check the printed setup guide or the kit's booklet.</p>`;
+}
+function renderAll(){renderPilot();renderMissions();renderBadges();renderSetup()}
+
+function badgeSnapshot(){return BADGES.filter(b=>b.test(S)).map(b=>b.id)}
+function afterChange(before,msg){
+  save(); const oldRank=rankFor(before.xp).r[1];
+  renderAll();
+  const newBadges=badgeSnapshot().filter(b=>!before.badges.includes(b));
+  const nr=rankFor(xp()).r[1];
+  if(nr!==oldRank) msg="🎖️ RANK UP! You're now a "+nr+"!";
+  else if(newBadges.length){const b=BADGES.find(x=>x.id===newBadges[0]);msg=b.e+" New badge: "+b.n+"!"}
+  if(msg){toast(msg);boom()}
+}
+function snap(){return {xp:xp(),badges:badgeSnapshot()}}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-act]"); if(!t)return;
+  const card=t.closest(".mission"); const id=card&&card.dataset.id; const m=MISSIONS.find(x=>x.id===id);
+  const act=t.dataset.act;
+  if(act==="toggle"){ if(card.classList.contains("locked")){toast("🔒 Beat the mission before this one first!");return}
+    S.open=S.open===id?null:id; save(); renderMissions(); return }
+  if(act==="hint"){card.querySelector(".hintbox").classList.toggle("show");return}
+  if(act==="bonus"){card.querySelector(".bonusbox").classList.toggle("show");return}
+  const before=snap();
+  if(act==="done"){S.done[id]=true; const i=MISSIONS.indexOf(m); S.open=MISSIONS[i+1]?MISSIONS[i+1].id:id;
+    afterChange(before, m.boss?"👑 LEGENDARY! You beat your own mission!":"🎉 Mission complete! +"+m.xp+" XP")}
+  if(act==="bonusdone"){S.bonus[id]=true; afterChange(before,"⚡ Bonus smashed! +"+Math.round(m.xp/2)+" XP")}
+  if(act==="undo"){delete S.done[id]; delete S.bonus[id]; save(); renderAll()}
+});
+document.addEventListener("change",e=>{
+  const s=e.target.dataset.setup; if(!s)return;
+  const before=snap(); if(e.target.checked)S.setup[s]=true; else delete S.setup[s];
+  afterChange(before, null);
+});
+document.addEventListener("input",e=>{
+  const c=e.target.dataset.custom; if(c){S.custom[c]=e.target.value;save()}
+});
+$("pilotName").addEventListener("input",e=>{S.name=e.target.value;save()});
+$("avatar").addEventListener("click",()=>{S.avatar=(S.avatar+1)%AVATARS.length;save();renderPilot()});
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.id==="tab-"+b.dataset.tab));
+}));
+$("reset").addEventListener("click",()=>{if(confirmReset()){S=blank();save();renderAll()}});
+let resetArmed=false;
+function confirmReset(){ if(resetArmed){resetArmed=false;$("reset").textContent="Reset everything";return true}
+  resetArmed=true;$("reset").textContent="Tap again to really reset";setTimeout(()=>{resetArmed=false;$("reset").textContent="Reset everything"},3000);return false }
+
+let toastT;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600)}
+
+// Confetti
+const cc=$("confetti"),cx=cc.getContext("2d");let parts=[],raf=null;
+function size(){cc.width=innerWidth;cc.height=innerHeight;sc.width=innerWidth;sc.height=innerHeight;drawStars()}
+function boom(){const cols=["#ffc83d","#4d8dff","#2fd38b","#ff5d6c","#a77bff"];
+  for(let i=0;i<140;i++)parts.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:Math.random()*-12-4,r:Math.random()*6+4,c:cols[i%5],a:Math.random()*6,l:0});
+  if(!raf)tick()}
+function tick(){cx.clearRect(0,0,cc.width,cc.height);
+  parts.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=.2;p.l++;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()});
+  parts=parts.filter(p=>p.y<cc.height+20&&p.l<240); raf=parts.length?requestAnimationFrame(tick):null; if(!raf)cx.clearRect(0,0,cc.width,cc.height)}
+// Stars
+const sc=$("stars"),sx=sc.getContext("2d");
+function drawStars(){sx.clearRect(0,0,sc.width,sc.height);for(let i=0;i<110;i++){sx.globalAlpha=Math.random()*.7+.2;sx.fillStyle="#fff";sx.beginPath();sx.arc(Math.random()*sc.width,Math.random()*sc.height,Math.random()*1.4+.3,0,7);sx.fill()}}
+addEventListener("resize",size); size();
+renderAll();
+</script>
+</body>
+</html>
