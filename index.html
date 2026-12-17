@@ -5,116 +5,153 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Robot Mission HQ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=DM+Sans:wght@400;500;700&family=Lora:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0d1330; --panel:#18214a; --panel2:#212c5e; --line:#2e3a75;
-    --yellow:#ffc83d; --blue:#4d8dff; --green:#2fd38b; --red:#ff5d6c; --purple:#a77bff; --text:#eef2ff; --muted:#9aa6d6;
+    --bp:#1d4f91; --bp-dark:#163e74; --line:rgba(255,255,255,.85); --soft:rgba(255,255,255,.55);
+    --yellow:#ffc83d; --paper:#fffdf4; --ink:#1f2a44; --green:#36e07e; --red:#ff6b5e;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Nunito",system-ui,sans-serif;color:var(--text);background:var(--bg);
-    background-image:radial-gradient(circle at 20% 10%,#1d2a6b 0,transparent 40%),radial-gradient(circle at 90% 80%,#2a1d6b 0,transparent 40%);min-height:100vh}
-  h1,h2,h3,.fred{font-family:"Fredoka",sans-serif}
-  .wrap{max-width:860px;margin:0 auto;padding:20px 16px 80px}
-  #stars{position:fixed;inset:0;z-index:-1;pointer-events:none}
+  html{background:var(--bp)}
+  body{margin:0;font-family:"DM Sans",system-ui,sans-serif;color:#fff;min-height:100vh;
+    background-color:var(--bp);
+    background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px),
+      linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px);
+    background-size:20px 20px,20px 20px,100px 100px,100px 100px;background-attachment:fixed}
+  h1,h2,h3,.pop{font-family:"Poppins",system-ui,sans-serif}
+  .wrap{max-width:820px;margin:0 auto;padding:18px 14px 70px}
+  .frame{border:2px solid var(--line);padding:22px 20px 26px;position:relative}
+  .frame:before,.frame:after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--yellow)}
+  .frame:before{top:-8px;left:-8px;border-right:none;border-bottom:none}
+  .frame:after{bottom:-8px;right:-8px;border-left:none;border-top:none}
 
-  header{text-align:center;padding:18px 0 8px}
-  .logo{font-size:56px;line-height:1;animation:bob 3s ease-in-out infinite;display:inline-block}
-  @keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
-  h1{font-size:clamp(30px,6vw,46px);margin:6px 0 2px;letter-spacing:.5px}
+  /* Header */
+  header{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+  .kicker{font-size:12px;letter-spacing:3px;text-transform:uppercase;opacity:.8}
+  h1{font-size:clamp(34px,7vw,52px);line-height:1;margin:6px 0 0;letter-spacing:-.5px}
   h1 span{color:var(--yellow)}
-  .tagline{color:var(--muted);margin:0}
+  .stamp{border:3px solid var(--yellow);color:var(--yellow);font-family:"Poppins";font-weight:800;font-size:13px;padding:5px 10px;transform:rotate(-7deg);letter-spacing:2px;text-transform:uppercase;border-radius:4px;white-space:nowrap;margin-bottom:8px}
+  .hero{position:relative;margin:6px 0 0}
+  .hero-bot{width:100%;max-height:260px;display:block}
+  .hero .tag{position:absolute;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:var(--bp);border:1.5px solid #fff;padding:3px 7px}
+  @media(max-width:560px){.hero .tag{display:none}}
 
-  .pilot{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:16px 18px;margin:18px 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-  .avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;cursor:pointer;user-select:none}
-  .pilot-info{flex:1;min-width:200px}
-  .pilot-name{font-family:"Fredoka",system-ui,sans-serif;font-size:22px;background:none;border:none;color:var(--text);border-bottom:2px dashed var(--line);width:100%;padding:2px 0;outline:none}
-  .pilot-name:focus{border-bottom-color:var(--yellow)}
-  .rank{color:var(--yellow);font-weight:800;margin-top:4px;font-size:15px}
-  .xpbar{height:14px;background:#0a0f28;border-radius:10px;overflow:hidden;margin-top:8px;border:1px solid var(--line)}
-  .xpfill{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--yellow));border-radius:10px;transition:width .8s cubic-bezier(.2,1.4,.4,1)}
-  .xptext{font-size:13px;color:var(--muted);margin-top:4px}
+  /* Title block (engineer panel) */
+  .tb{display:grid;grid-template-columns:1.4fr 1fr 1.6fr;border:2px solid var(--line);margin-top:10px;background:rgba(22,62,116,.6)}
+  .tb>div{padding:9px 12px;border-right:2px solid var(--line)}
+  .tb>div:last-child{border-right:none}
+  @media(max-width:560px){.tb{grid-template-columns:1fr 1fr}.tb>div:nth-child(2){border-right:none}.tb>div:last-child{grid-column:1/-1;border-top:2px solid var(--line)}}
+  .lab{font-size:10px;letter-spacing:2px;text-transform:uppercase;opacity:.75}
+  .val{font-family:"Poppins";font-weight:700;font-size:18px;color:#fff}
+  .val.y{color:var(--yellow)}
+  .name-in{font-family:"Poppins";font-weight:700;font-size:18px;color:var(--yellow);background:none;border:none;border-bottom:1.5px dashed var(--soft);width:100%;padding:0;outline:none}
+  .name-in:focus{border-bottom-color:var(--yellow)}
+  .xpbar{height:10px;border:1.5px solid #fff;margin-top:6px;position:relative;background:var(--bp-dark)}
+  .xpfill{height:100%;width:0;background:var(--yellow);transition:width .8s cubic-bezier(.2,1.4,.4,1)}
+  .xptext{font-size:12px;margin-top:4px;opacity:.85}
 
-  nav{display:flex;gap:8px;margin:8px 0 18px;background:var(--panel);padding:6px;border-radius:16px;border:2px solid var(--line)}
-  nav button{flex:1;font-family:"Fredoka",system-ui,sans-serif;font-size:17px;padding:10px 8px;border:none;border-radius:12px;background:none;color:var(--muted);cursor:pointer;transition:.2s}
-  nav button.on{background:var(--yellow);color:#1b1b3a}
+  /* Nav */
+  nav{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 20px;border:2px solid var(--line)}
+  nav button{font-family:"Poppins";font-weight:700;font-size:16px;padding:12px 6px;border:none;border-right:2px solid var(--line);background:transparent;color:#fff;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center}
+  nav button:last-child{border-right:none}
+  nav button .n{display:inline-flex;width:24px;height:24px;border:1.5px solid currentColor;align-items:center;justify-content:center;font-size:12px}
+  nav button.on{background:var(--yellow);color:var(--ink)}
   .tab{display:none}.tab.on{display:block;animation:fade .3s}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}}
+  .sect{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+  .sect h2{margin:0;font-size:22px}
+  .sect .rule{flex:1;height:0;border-top:1.5px dashed var(--soft)}
+
+  /* Build stages */
+  .stage{border:2px solid var(--line);margin-bottom:16px;background:rgba(22,62,116,.45)}
+  .stage-h{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:2px solid var(--line)}
+  .stage-h .sn{font-family:"Poppins";font-weight:800;font-size:22px;color:var(--yellow);min-width:36px}
+  .stage-h h3{margin:0;font-size:18px;flex:1}
+  .stage-h .cnt{font-size:13px;opacity:.85;white-space:nowrap}
+  .stage.complete .stage-h{background:rgba(54,224,126,.18)}
+  .stage.complete .cnt{color:var(--green);opacity:1;font-weight:700}
+  .stage-b{padding:6px 8px 10px}
+  .chk{display:flex;gap:12px;align-items:flex-start;padding:9px 8px;cursor:pointer;font-size:16px;border-bottom:1px dashed rgba(255,255,255,.2)}
+  .chk:last-child{border-bottom:none}
+  .chk input{appearance:none;-webkit-appearance:none;width:22px;height:22px;border:2px solid #fff;flex-shrink:0;margin:0;display:grid;place-content:center;cursor:pointer;background:transparent}
+  .chk input:checked{background:var(--yellow);border-color:var(--yellow)}
+  .chk input:checked::after{content:"";width:6px;height:11px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .chk.ok span{opacity:.6;text-decoration:line-through}
+  .warn{margin:10px 8px 4px;padding:10px 12px;border:2px solid var(--red);background:rgba(255,107,94,.15);font-size:15px}
+  .warn b{color:#ffd1cc}
+  .warn .wl{font-family:"Poppins";font-weight:700;color:var(--red);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:2px}
+  .next{display:flex;justify-content:space-between;align-items:center;gap:12px;border:2px dashed var(--yellow);padding:14px 16px;margin-top:6px;flex-wrap:wrap}
+  .next p{margin:0;font-size:15px}
+  .note{font-size:13px;opacity:.75;margin-top:12px}
 
   /* Missions */
-  .mission{background:var(--panel);border:2px solid var(--line);border-radius:20px;margin-bottom:14px;overflow:hidden;transition:.25s}
-  .mission.locked{opacity:.55}
+  .banner{border:2px dashed var(--yellow);padding:12px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px}
+  .mission{border:2px solid var(--line);margin-bottom:12px;background:rgba(22,62,116,.45);transition:.2s}
+  .mission.locked{border-style:dashed;opacity:.55}
   .mission.done{border-color:var(--green)}
-  .mhead{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer}
-  .micon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;background:var(--panel2)}
-  .mission.done .micon{background:var(--green)}
-  .mtitle{flex:1}
-  .mtitle .num{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:1px;text-transform:uppercase}
-  .mtitle h3{margin:0;font-size:21px}
-  .stars{color:var(--yellow);font-size:14px}
-  .xp{font-family:"Fredoka",system-ui,sans-serif;background:var(--panel2);padding:5px 10px;border-radius:20px;font-size:14px;color:var(--yellow);white-space:nowrap}
-  .mbody{display:none;padding:0 16px 16px}
+  .mhead{display:flex;align-items:center;gap:14px;padding:12px 14px;cursor:pointer}
+  .mnum{width:52px;height:52px;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-family:"Poppins";font-weight:800;font-size:20px;flex-shrink:0;position:relative}
+  .mission.done .mnum{background:var(--green);border-color:var(--green);color:var(--ink)}
+  .mission.open:not(.done) .mnum{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+  .micon{font-size:22px;width:30px;text-align:center}
+  .mtitle{flex:1;min-width:0}
+  .mtitle h3{margin:0;font-size:19px}
+  .meta{font-size:13px;opacity:.85;margin-top:2px}
+  .meta .st{color:var(--yellow);letter-spacing:1px}
+  .xp{font-family:"Poppins";font-weight:700;font-size:13px;border:1.5px solid var(--yellow);color:var(--yellow);padding:3px 8px;white-space:nowrap}
+  .mbody{display:none;padding:2px 14px 16px}
   .mission.open .mbody{display:block;animation:fade .3s}
-  .goal{background:#0f1840;border-radius:14px;padding:12px 14px;font-size:17px;margin-bottom:10px}
-  .goal b{color:var(--yellow)}
-  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .btn{font-family:"Fredoka",system-ui,sans-serif;font-size:16px;border:none;border-radius:14px;padding:10px 16px;cursor:pointer;transition:transform .1s}
-  .btn:active{transform:scale(.95)}
-  .b-hint{background:var(--panel2);color:var(--text)}
-  .b-bonus{background:var(--purple);color:white}
-  .b-done{background:var(--green);color:#082a1c}
-  .b-undo{background:none;color:var(--muted);text-decoration:underline;padding:10px 4px}
-  .reveal{display:none;margin-top:10px;padding:10px 14px;border-radius:12px;font-size:15.5px}
+  .paper{background:var(--paper);color:var(--ink);padding:16px 16px 14px;position:relative;transform:rotate(-.6deg);box-shadow:0 4px 0 rgba(0,0,0,.18);margin:12px 2px 6px}
+  .paper:before{content:"";position:absolute;top:-9px;left:42%;width:72px;height:18px;background:rgba(255,226,130,.9);transform:rotate(3deg)}
+  .paper .pl{font-family:"Poppins";font-weight:700;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#7a7f8c}
+  .paper .pg{font-family:"Lora",serif;font-size:18px;line-height:1.45;margin-top:4px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .btn{font-family:"Poppins";font-weight:700;font-size:15px;border:2px solid #fff;padding:9px 14px;cursor:pointer;background:transparent;color:#fff;transition:transform .1s,background .15s}
+  .btn:active{transform:scale(.96)}
+  .btn:hover{background:rgba(255,255,255,.1)}
+  .btn.y{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+  .btn.g{background:var(--green);border-color:var(--green);color:var(--ink)}
+  .btn.link{border:none;text-decoration:underline;padding:9px 4px;opacity:.8}
+  .reveal{display:none;margin-top:12px;padding:12px 14px;font-size:15.5px;line-height:1.5}
   .reveal.show{display:block;animation:fade .3s}
-  .hintbox{background:#13305f;border-left:4px solid var(--blue)}
-  .bonusbox{background:#2b1d5e;border-left:4px solid var(--purple)}
-  .lockmsg{color:var(--muted);font-size:15px}
-  textarea{width:100%;min-height:70px;border-radius:12px;border:2px solid var(--line);background:#0f1840;color:var(--text);font-family:inherit;font-size:15px;padding:10px;margin-top:6px}
-  label.small{font-size:13px;color:var(--muted);font-weight:800;display:block;margin-top:8px}
+  .reveal .rl{font-family:"Poppins";font-weight:700;font-size:11px;letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:3px}
+  .hintbox{border:2px solid #fff}
+  .bonusbox{border:2px solid var(--yellow)}
+  .bonusbox .rl{color:var(--yellow)}
+  .donetag{font-family:"Poppins";font-weight:700;color:var(--green)}
+  .lockmsg{opacity:.85;font-size:15px;padding:4px 0}
+  textarea{width:100%;min-height:64px;border:2px solid #fff;background:var(--bp-dark);color:#fff;font-family:inherit;font-size:15px;padding:10px;margin-top:4px;resize:vertical}
+  label.small{font-family:"Poppins";font-weight:700;font-size:11px;letter-spacing:2px;text-transform:uppercase;display:block;margin-top:12px;opacity:.85}
 
-  /* Badges */
-  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
-  .badge{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 8px;text-align:center;filter:grayscale(1);opacity:.45;transition:.3s}
-  .badge.got{filter:none;opacity:1;border-color:var(--yellow);box-shadow:0 0 0 4px rgba(255,200,61,.12)}
-  .badge .e{font-size:40px}
-  .badge .n{font-family:"Fredoka",system-ui,sans-serif;font-size:15px;margin-top:4px}
-  .badge .d{font-size:12px;color:var(--muted)}
-
-  /* Setup */
-  .stage{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:14px}
-  .stage h3{margin:0 0 8px;font-size:20px;display:flex;align-items:center;gap:8px}
-  .chk{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:10px;cursor:pointer;font-size:16px}
-  .chk:hover{background:var(--panel2)}
-  .chk input{width:22px;height:22px;accent-color:var(--green);flex-shrink:0;margin-top:1px}
-  .chk.ok span{text-decoration:line-through;color:var(--muted)}
-  .warn{background:#4a1626;border-left:4px solid var(--red);padding:10px 14px;border-radius:12px;margin:8px 0;font-size:15px}
-  .note{color:var(--muted);font-size:14px}
-
-  /* Toast + confetti */
-  #toast{position:fixed;left:50%;top:24px;transform:translate(-50%,calc(-100% - 60px));background:var(--yellow);color:#1b1b3a;font-family:"Fredoka",system-ui,sans-serif;font-size:20px;padding:14px 22px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .4s cubic-bezier(.2,1.5,.4,1);z-index:50;text-align:center;max-width:90vw}
-  #toast.show{transform:translate(-50%,0)}
-  #confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
-  .certs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+  /* Badges + certs */
+  .certs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
   @media(max-width:560px){.certs{grid-template-columns:1fr}}
-  .cert-card{background:var(--panel);border:2px dashed var(--line);border-radius:18px;padding:16px;text-align:center}
-  .cert-card.got{border:2px solid var(--yellow);background:linear-gradient(160deg,#2a2a5e,#3a2a1e)}
-  .cert-card .e{font-size:42px}
+  .cert-card{border:2px dashed var(--soft);padding:16px;text-align:center}
+  .cert-card.got{border:2px solid var(--yellow);background:rgba(255,200,61,.1)}
+  .cert-card .e{font-size:40px}
   .cert-card h3{margin:4px 0;font-size:18px}
-  .cert-card p{margin:0 0 10px;color:var(--muted);font-size:14px}
-  .sect{font-family:"Fredoka",system-ui,sans-serif;font-size:20px;margin:6px 0 10px}
-  #certModal{position:fixed;inset:0;background:rgba(5,8,25,.85);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+  .cert-card p{margin:0 0 10px;opacity:.85;font-size:14px}
+  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+  .badge{border:2px dashed var(--soft);padding:14px 8px;text-align:center;opacity:.5;filter:grayscale(1)}
+  .badge.got{opacity:1;filter:none;border:2px solid var(--yellow);background:rgba(255,200,61,.1)}
+  .badge .e{font-size:36px}
+  .badge .bn{font-family:"Poppins";font-weight:700;font-size:15px;margin-top:4px}
+  .badge .d{font-size:12px;opacity:.8}
+
+  /* Certificate modal */
+  #certModal{position:fixed;inset:0;background:rgba(10,25,50,.88);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
   #certModal.show{display:flex}
-  .cert{background:#fffdf5;color:#1b2a4a;width:min(760px,100%);aspect-ratio:1.414;border-radius:12px;padding:5% 6%;position:relative;text-align:center;
-    border:10px solid #1b2a4a;box-shadow:inset 0 0 0 4px #ffc83d;display:flex;flex-direction:column;justify-content:center}
-  .cert .ctop{font-family:"Fredoka",system-ui,sans-serif;letter-spacing:4px;text-transform:uppercase;color:#2f6fed;font-size:clamp(11px,2vw,15px)}
-  .cert .ctitle{font-family:"Fredoka",system-ui,sans-serif;font-size:clamp(26px,5.5vw,48px);margin:2% 0;color:#1b2a4a}
+  .cert{background:#fffdf5;color:#1b2a4a;width:min(760px,100%);aspect-ratio:1.414;padding:5% 6%;position:relative;text-align:center;
+    border:10px solid #1d4f91;box-shadow:inset 0 0 0 4px #ffc83d;display:flex;flex-direction:column;justify-content:center}
+  .cert .ctop{font-family:"Poppins";font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#1d4f91;font-size:clamp(10px,1.8vw,14px)}
+  .cert .ctitle{font-family:"Poppins";font-weight:800;font-size:clamp(24px,5.5vw,46px);margin:2% 0;color:#1b2a4a}
   .cert .cpres{font-size:clamp(12px,2vw,16px);color:#5b6475}
-  .cert .cname{font-family:"Fredoka",system-ui,sans-serif;font-size:clamp(34px,8vw,68px);color:#e0a400;margin:1% 0;line-height:1.1}
-  .cert .cfor{font-size:clamp(13px,2.2vw,18px);max-width:80%;margin:0 auto}
-  .cert .cbot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:5%;font-size:clamp(11px,1.8vw,14px);color:#5b6475}
+  .cert .cname{font-family:"Lora",serif;font-style:italic;font-size:clamp(34px,8vw,66px);color:#c48a00;margin:1% 0;line-height:1.1}
+  .cert .cfor{font-size:clamp(12px,2.1vw,17px);max-width:80%;margin:0 auto}
+  .cert .cbot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:5%;font-size:clamp(10px,1.7vw,14px);color:#5b6475}
   .cert .cbot div{border-top:2px solid #1b2a4a;padding-top:4px;min-width:30%}
-  .cert .cseal{position:absolute;right:5%;top:6%;font-size:clamp(34px,7vw,60px)}
-  .cert .cbot2{position:absolute;left:5%;top:6%;font-size:clamp(34px,7vw,60px)}
+  .cert .cseal{position:absolute;right:5%;top:6%;font-size:clamp(30px,6vw,54px)}
+  .cert .cbot2{position:absolute;left:5%;top:6%;font-size:clamp(30px,6vw,54px)}
   .modal-btns{position:fixed;bottom:18px;left:0;right:0;display:flex;gap:10px;justify-content:center;z-index:61}
   @media print{
     body *{visibility:hidden}
@@ -122,51 +159,116 @@
     #certModal{position:absolute;inset:0;background:white;display:flex!important;padding:0}
     .modal-btns{display:none!important}
     @page{size:A4 landscape;margin:10mm}
-    .cert{width:100%;box-shadow:inset 0 0 0 4px #ffc83d}
+    .cert{width:100%}
   }
-  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
-  .reset{background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px}
+
+  #toast{position:fixed;left:50%;top:20px;transform:translate(-50%,calc(-100% - 60px));background:var(--yellow);color:var(--ink);font-family:"Poppins";font-weight:700;font-size:18px;padding:12px 20px;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .4s cubic-bezier(.2,1.5,.4,1);z-index:50;text-align:center;max-width:90vw}
+  #toast.show{transform:translate(-50%,0)}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+  footer{text-align:center;font-size:13px;margin-top:26px;opacity:.75}
+  .reset{background:none;border:none;color:#fff;text-decoration:underline;cursor:pointer;font-size:13px;font-family:inherit}
 </style>
 </head>
 <body>
-<canvas id="stars"></canvas>
 <canvas id="confetti"></canvas>
 <div id="toast"></div>
 <div id="certModal"><div class="cert" id="certBody"></div>
-  <div class="modal-btns"><button class="btn b-done" id="printCert">🖨️ Print it</button><button class="btn b-hint" id="closeCert">Close</button></div></div>
+  <div class="modal-btns"><button class="btn y" id="printCert">Print it</button><button class="btn" id="closeCert" style="background:#1d4f91">Close</button></div></div>
 
-<div class="wrap">
+<div class="wrap"><div class="frame">
   <header>
-    <div class="logo">🤖</div>
-    <h1>Robot <span>Mission</span> HQ</h1>
-    <p class="tagline" id="tagline">Build it. Code it. Beat every mission.</p>
+    <div><div class="kicker">Project: Robot Arm Car</div><h1>Mission HQ<br><span id="heroName">Hawke</span></h1></div>
+    <div class="stamp">Top secret</div>
   </header>
 
-  <section class="pilot">
-    <div class="avatar" id="avatar" title="Tap to change">🦾</div>
-    <div class="pilot-info">
-      <input class="pilot-name" id="pilotName" placeholder="Type your engineer name..." maxlength="24">
-      <div class="rank" id="rank">Rank: Rookie</div>
-      <div class="xpbar"><div class="xpfill" id="xpfill"></div></div>
-      <div class="xptext" id="xptext">0 XP</div>
-    </div>
-  </section>
+  <div class="hero">
+    <svg viewBox="60 0 420 370" class="hero-bot" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans" >
+ <defs>
+  <pattern id="roll" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+   <rect width="10" height="10" fill="#f6b818"/><rect width="4" height="10" fill="#d99a00"/></pattern>
+ </defs>
+ <!-- shadow -->
+ <ellipse cx="250" cy="352" rx="190" ry="10" fill="#0d2d5c" opacity=".45"/>
+ <!-- rear wheel -->
+ <g transform="translate(120,300)"><circle r="48" fill="url(#roll)" stroke="#fff" stroke-width="3"/><circle r="17" fill="#1a1a1a" stroke="#fff" stroke-width="2"/><circle r="5" fill="#9aa"/></g>
+ <g transform="translate(380,300)"><circle r="48" fill="url(#roll)" stroke="#fff" stroke-width="3"/><circle r="17" fill="#1a1a1a" stroke="#fff" stroke-width="2"/><circle r="5" fill="#9aa"/></g>
+ <!-- motors -->
+ <rect x="150" y="288" width="70" height="22" rx="3" fill="#f4d23c" stroke="#fff" stroke-width="2"/>
+ <rect x="280" y="288" width="70" height="22" rx="3" fill="#f4d23c" stroke="#fff" stroke-width="2"/>
+ <!-- bottom plate -->
+ <rect x="70" y="270" width="360" height="12" rx="3" fill="#161616" stroke="#fff" stroke-width="2"/>
+ <!-- standoffs -->
+ <g fill="#d4a94a" stroke="#fff" stroke-width="1.5"><rect x="90" y="226" width="7" height="44"/><rect x="200" y="226" width="7" height="44"/><rect x="300" y="226" width="7" height="44"/><rect x="405" y="226" width="7" height="44"/></g>
+ <!-- battery pack -->
+ <rect x="215" y="246" width="80" height="24" rx="4" fill="#2b2b2b" stroke="#fff" stroke-width="2"/>
+ <!-- top plate -->
+ <rect x="70" y="214" width="360" height="12" rx="3" fill="#161616" stroke="#fff" stroke-width="2"/>
+ <!-- board -->
+ <rect x="110" y="190" width="150" height="24" rx="2" fill="#1f6fd1" stroke="#fff" stroke-width="2"/>
+ <g fill="#0b2340"><rect x="122" y="196" width="26" height="12"/><rect x="156" y="198" width="10" height="8"/><rect x="172" y="198" width="10" height="8"/></g>
+ <g fill="#fff"><rect x="196" y="194" width="6" height="16"/><rect x="206" y="194" width="6" height="16"/><rect x="216" y="194" width="6" height="16"/><rect x="226" y="194" width="6" height="16"/></g>
+ <circle cx="248" cy="202" r="3" fill="#36e07e"/>
+ <!-- wires -->
+ <path d="M226 194 C240 160 300 170 318 150" stroke="#ff5a4e" stroke-width="3" fill="none"/>
+ <path d="M216 194 C232 150 290 160 312 140" stroke="#f6b818" stroke-width="3" fill="none"/>
+ <!-- ultrasonic sensor -->
+ <rect x="428" y="232" width="18" height="44" rx="2" fill="#1f6fd1" stroke="#fff" stroke-width="2"/>
+ <circle cx="448" cy="243" r="9" fill="#c9d1db" stroke="#fff" stroke-width="2"/><circle cx="448" cy="265" r="9" fill="#c9d1db" stroke="#fff" stroke-width="2"/>
+ <circle cx="448" cy="243" r="4" fill="#556"/><circle cx="448" cy="265" r="4" fill="#556"/>
+ <!-- arm base turret -->
+ <rect x="300" y="184" width="56" height="30" rx="3" fill="#161616" stroke="#fff" stroke-width="2"/>
+ <rect x="312" y="172" width="32" height="14" rx="2" fill="#2d6fe0" stroke="#fff" stroke-width="2"/>
+ <!-- lower arm -->
+ <g transform="rotate(-62 328 172)"><rect x="318" y="162" width="96" height="22" rx="11" fill="#161616" stroke="#fff" stroke-width="2"/><circle cx="398" cy="173" r="4" fill="#bbb"/></g>
+ <circle cx="328" cy="172" r="11" fill="#2d6fe0" stroke="#fff" stroke-width="2"/><circle cx="328" cy="172" r="3.5" fill="#fff"/>
+ <!-- elbow -->
+ <circle cx="366" cy="94" r="11" fill="#2d6fe0" stroke="#fff" stroke-width="2"/><circle cx="366" cy="94" r="3.5" fill="#fff"/>
+ <!-- upper arm -->
+ <g transform="rotate(18 366 94)"><rect x="358" y="84" width="96" height="20" rx="10" fill="#161616" stroke="#fff" stroke-width="2"/></g>
+ <circle cx="452" cy="122" r="10" fill="#2d6fe0" stroke="#fff" stroke-width="2"/><circle cx="452" cy="122" r="3" fill="#fff"/>
+ <!-- wrist + claw -->
+ <rect x="446" y="128" width="14" height="22" rx="2" fill="#161616" stroke="#fff" stroke-width="2"/>
+ <path d="M446 150 L436 178 L444 182 L454 156 Z" fill="#161616" stroke="#fff" stroke-width="2"/>
+ <path d="M460 150 L472 178 L464 182 L454 156 Z" fill="#161616" stroke="#fff" stroke-width="2"/>
+ <!-- lego brick being grabbed -->
+ <g transform="translate(440,178)"><rect x="0" y="0" width="28" height="16" rx="1.5" fill="#e63b2e" stroke="#fff" stroke-width="1.5"/><rect x="4" y="-5" width="8" height="5" fill="#e63b2e" stroke="#fff" stroke-width="1"/><rect x="16" y="-5" width="8" height="5" fill="#e63b2e" stroke="#fff" stroke-width="1"/></g>
+</svg>
+    <div class="tag" style="left:22%;top:42%">Brain</div>
+    <div class="tag" style="left:63%;top:2%">5-joint arm</div>
+    <div class="tag" style="left:70%;top:30%">Claw</div>
+    <div class="tag" style="left:18%;top:80%">Wheels</div>
+  </div>
+
+  <div class="tb">
+    <div><div class="lab">Engineer</div><input class="name-in" id="pilotName" maxlength="20" placeholder="Your name"></div>
+    <div><div class="lab">Rank</div><div class="val y" id="rank">Rookie</div></div>
+    <div><div class="lab">Experience</div><div class="xpbar"><div class="xpfill" id="xpfill"></div></div><div class="xptext" id="xptext">0 XP</div></div>
+  </div>
 
   <nav>
-    <button class="on" data-tab="missions">🚀 Missions</button>
-    <button data-tab="badges">🏅 Badges</button>
-    <button data-tab="setup">🔧 Build</button>
+    <button class="on" data-tab="setup"><span class="n">1</span>Build</button>
+    <button data-tab="missions"><span class="n">2</span>Missions</button>
+    <button data-tab="badges"><span class="n">3</span>Badges</button>
   </nav>
 
-  <div class="tab on" id="tab-missions"><div id="missionList"></div></div>
-  <div class="tab" id="tab-badges"><div class="sect">🏆 Certificates</div><div class="certs" id="certList"></div><div class="sect">🏅 Badges</div><div class="badges" id="badgeList"></div></div>
-  <div class="tab" id="tab-setup"><div id="setupList"></div></div>
-
-  <footer>
-    Progress saves on this device. <button class="reset" id="reset">Reset everything</button>
-  </footer>
+  <div class="tab on" id="tab-setup">
+    <div class="sect"><h2>Build the robot</h2><div class="rule"></div></div>
+    <div id="setupList"></div>
+  </div>
+  <div class="tab" id="tab-missions">
+    <div class="sect"><h2>Missions</h2><div class="rule"></div></div>
+    <div id="buildBanner"></div>
+    <div id="missionList"></div>
+  </div>
+  <div class="tab" id="tab-badges">
+    <div class="sect"><h2>Certificates</h2><div class="rule"></div></div>
+    <div class="certs" id="certList"></div>
+    <div class="sect"><h2>Badges</h2><div class="rule"></div></div>
+    <div class="badges" id="badgeList"></div>
+  </div>
 </div>
-
+<footer>Progress saves on this device. <button class="reset" id="reset">Reset everything</button></footer>
+</div>
 <script>
 const MISSIONS = [
   {id:"lights", icon:"💡", title:"Light Show", stars:1, xp:50,
@@ -222,13 +324,13 @@ const BADGES = [
 ];
 const RANKS = [[0,"Rookie"],[150,"Apprentice Builder"],[400,"Junior Engineer"],[800,"Robot Engineer"],[1300,"Chief Engineer"],[1900,"Robot Master"]];
 const SETUP = [
-  {t:"🌙 Night before: quick prep", items:[
+  {t:"Quick prep (the night before)", items:[
     "Charge both 18650 batteries",
     "Install the ACEBOTT app on the phone or iPad",
     "Open ACECode in Chrome (acebott.com/acecode)",
     "Plug in the brain board and check it connects",
     "Sort the screws into an egg carton"]},
-  {t:"🚗 Day 1: build the car", warn:"The wheels go in an <b>X pattern</b>! Copy the booklet picture exactly, or the car will spin.", items:[
+  {t:"Build the car", warn:"The wheels go in an <b>X pattern</b>! Copy the booklet picture exactly, or the car will spin.", items:[
     "Open the kit's instructions (booklet or video) and follow them step by step",
     "Screw the 4 motors onto the bottom plate",
     "Add the big board, then the brain board on top",
@@ -237,12 +339,12 @@ const SETUP = [
     "Put in the battery holder",
     "Put on the 4 wheels in the X pattern",
     "Tidy the wires with cable ties"]},
-  {t:"📱 Make it drive", items:[
+  {t:"Make it drive", items:[
     "Batteries in (match + and −), switch on",
     "Try the remote control",
     "Join the ACEBOTT Wi-Fi on the phone",
     "Open the ACEBOTT app and drive!"]},
-  {t:"🦾 Day 2: build the arm", warn:"Set each arm motor to its <b>middle position</b> before attaching anything to it!", items:[
+  {t:"Build the arm", warn:"Set each arm motor to its <b>middle position</b> before attaching anything to it!", items:[
     "Open the kit's arm instructions and follow them step by step",
     "Do the middle-position step for the servos",
     "Build the arm, checking each piece faces the right way",
@@ -252,9 +354,8 @@ const SETUP = [
 ];
 
 const KEY="robotMissionHQ.v1";
-const AVATARS=["🦾","🤖","👾","🚀","🦖","🐙","🧠","⚡"];
 let S = load();
-function blank(){return {name:"Hawke",avatar:0,done:{},bonus:{},open:"lights",setup:{},custom:{goal:"",hint:"",bonus:""}}}
+function blank(){return {name:"Hawke",done:{},bonus:{},open:"lights",setup:{},custom:{goal:"",hint:"",bonus:""}}}
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));return v?Object.assign(blank(),v):blank()}catch(e){return blank()}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function done(s){return Object.keys(s.done).length}
@@ -266,9 +367,9 @@ function rankFor(x){let r=RANKS[0],n=null;for(let i=0;i<RANKS.length;i++){if(x>=
 const $=id=>document.getElementById(id);
 
 function renderPilot(){
-  $("pilotName").value=S.name; $("avatar").textContent=AVATARS[S.avatar];
+  if(document.activeElement!==$("pilotName"))$("pilotName").value=S.name; $("heroName").textContent=S.name||"Engineer";
   const x=xp(), {r,n}=rankFor(x);
-  $("rank").textContent="Rank: "+r[1];
+  $("rank").textContent=r[1];
   const pct=n?((x-r[0])/(n[0]-r[0]))*100:100;
   $("xpfill").style.width=Math.min(100,pct)+"%";
   $("xptext").textContent=x+" XP"+(n?" · "+(n[0]-x)+" XP to "+n[1]:" · Top rank!");
@@ -279,39 +380,46 @@ function renderMissions(){
     const lock=!unlocked(i), d=S.done[m.id], open=S.open===m.id&&!lock;
     return `<div class="mission ${lock?"locked":""} ${d?"done":""} ${open?"open":""}" data-id="${m.id}">
       <div class="mhead" data-act="toggle">
-        <div class="micon">${lock?"🔒":d?"✅":m.icon}</div>
-        <div class="mtitle"><div class="num">Mission ${i+1}</div><h3>${m.title}</h3>
-          <div class="stars">${"★".repeat(m.stars)}${"☆".repeat(4-m.stars)}</div></div>
+        <div class="mnum">${d?"✓":String(i+1).padStart(2,"0")}</div>
+        <div class="mtitle"><h3>${m.title}</h3>
+          <div class="meta">${lock?"Locked":`Difficulty <span class="st">${"★".repeat(m.stars)}${"☆".repeat(4-m.stars)}</span>`}</div></div>
+        <div class="micon">${lock?"🔒":m.icon}</div>
         <div class="xp">+${m.xp} XP</div>
       </div>
-      <div class="mbody">${lock?`<div class="lockmsg">🔒 Beat Mission ${i} to unlock this one.</div>`:missionBody(m,d)}</div>
+      <div class="mbody">${lock?`<div class="lockmsg">Beat Mission ${i} to unlock this one.</div>`:missionBody(m,d)}</div>
     </div>`}).join("");
 }
 function esc(t){return (t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function missionBody(m,d){
   if(m.boss){
-    return `<div class="goal"><b>Goal:</b> ${m.goal}</div>
+    return `<div class="paper"><div class="pl">Mission brief</div><div class="pg">${m.goal}</div></div>
       <label class="small">MY MISSION GOAL</label><textarea data-custom="goal" placeholder="e.g. Knock down a tower of cups with the claw...">${esc(S.custom.goal)}</textarea>
       <label class="small">MY HINT</label><textarea data-custom="hint" placeholder="A clue to help someone else...">${esc(S.custom.hint)}</textarea>
       <label class="small">MY BONUS CHALLENGE</label><textarea data-custom="bonus" placeholder="Make it even harder...">${esc(S.custom.bonus)}</textarea>
-      <div class="row">${d?`<button class="btn b-undo" data-act="undo">Undo</button>`:`<button class="btn b-done" data-act="done">👑 I beat my own mission!</button>`}</div>`;
+      <div class="row">${d?`<button class="btn link" data-act="undo">Undo</button>`:`<button class="btn g" data-act="done">I beat my own mission!</button>`}</div>`;
   }
-  return `<div class="goal"><b>Goal:</b> ${m.goal}</div>
+  return `<div class="paper"><div class="pl">Mission brief</div><div class="pg">${m.goal}</div></div>
     <div class="row">
-      <button class="btn b-hint" data-act="hint">💡 Show hint</button>
-      <button class="btn b-bonus" data-act="bonus">⚡ Bonus challenge</button>
+      <button class="btn" data-act="hint">Show hint</button>
+      <button class="btn" data-act="bonus" style="border-color:var(--yellow);color:var(--yellow)">Bonus challenge</button>
     </div>
-    <div class="reveal hintbox">${m.hint}</div>
-    <div class="reveal bonusbox">${m.bonus}<div class="row">${S.bonus[m.id]?`<span>💜 Bonus done! +${Math.round(m.xp/2)} XP</span>`:`<button class="btn b-bonus" data-act="bonusdone">I did the bonus! +${Math.round(m.xp/2)} XP</button>`}</div></div>
-    <div class="row">${d?`<span style="color:var(--green);font-weight:800;padding:10px 0">✅ Mission complete!</span><button class="btn b-undo" data-act="undo">Undo</button>`:`<button class="btn b-done" data-act="done">✅ Mission complete!</button>`}</div>`;
+    <div class="reveal hintbox"><span class="rl">Hint</span>${m.hint}</div>
+    <div class="reveal bonusbox"><span class="rl">Bonus challenge</span>${m.bonus}<div class="row">${S.bonus[m.id]?`<span class="donetag" style="color:var(--yellow)">Bonus done! +${Math.round(m.xp/2)} XP</span>`:`<button class="btn y" data-act="bonusdone">I did the bonus! +${Math.round(m.xp/2)} XP</button>`}</div></div>
+    <div class="row">${d?`<span class="donetag">✓ Mission complete</span><button class="btn link" data-act="undo">Undo</button>`:`<button class="btn g" data-act="done">Mission complete!</button>`}</div>`;
 }
 function renderBadges(){
-  $("badgeList").innerHTML=BADGES.map(b=>`<div class="badge ${b.test(S)?"got":""}"><div class="e">${b.e}</div><div class="n">${b.n}</div><div class="d">${b.d}</div></div>`).join("");
+  $("badgeList").innerHTML=BADGES.map(b=>`<div class="badge ${b.test(S)?"got":""}"><div class="e">${b.e}</div><div class="bn">${b.n}</div><div class="d">${b.d}</div></div>`).join("");
 }
 function renderSetup(){
   let k=0;
-  $("setupList").innerHTML=SETUP.map(g=>`<div class="stage"><h3>${g.t}</h3>${g.warn?`<div class="warn">⚠️ ${g.warn}</div>`:""}${g.items.map(it=>{const id="s"+(k++);return `<label class="chk ${S.setup[id]?"ok":""}"><input type="checkbox" data-setup="${id}" ${S.setup[id]?"checked":""}><span>${it}</span></label>`}).join("")}</div>`).join("")
-   +`<p class="note">Each tick is worth +10 XP. Need more detail? Check the printed setup guide or the kit's booklet.</p>`;
+  $("setupList").innerHTML=SETUP.map((g,gi)=>{const ids=g.items.map(()=> "s"+(k++)); const got=ids.filter(id=>S.setup[id]).length;
+    return `<div class="stage ${got===ids.length?"complete":""}"><div class="stage-h"><div class="sn">${String(gi+1).padStart(2,"0")}</div><h3>${g.t}</h3><div class="cnt">${got===ids.length?"✓ Done":got+" / "+ids.length}</div></div>
+    ${g.warn?`<div class="warn"><span class="wl">Watch out</span>${g.warn}</div>`:""}
+    <div class="stage-b">${g.items.map((it,ii)=>{const id=ids[ii];return `<label class="chk ${S.setup[id]?"ok":""}"><input type="checkbox" data-setup="${id}" ${S.setup[id]?"checked":""}><span>${it}</span></label>`}).join("")}</div></div>`}).join("")
+   +`<div class="next"><p>${buildDone(S)?"<b>Robot built!</b> Your Master Builder certificate is unlocked.":"Robot built and driving? Time for the fun part."}</p><button class="btn y" data-go="missions">Go to missions →</button></div>
+   <p class="note">Follow the kit's own instructions for the details. Each tick earns +10 XP.</p>`;
+  const left=totalItems()-Object.keys(S.setup).length;
+  $("buildBanner").innerHTML=buildDone(S)?"":`<div class="banner"><span>Build the robot first. You've got <b>${left}</b> build step${left===1?"":"s"} left.</span><button class="btn" data-go="setup">← Back to Build</button></div>`;
 }
 const CERTS=[
   {id:"build",e:"🔧",t:"Master Builder",how:"Tick off every step in the Build tab",test:s=>buildDone(s),
@@ -321,7 +429,7 @@ const CERTS=[
 ];
 function renderCerts(){
   $("certList").innerHTML=CERTS.map(c=>{const g=c.test(S);return `<div class="cert-card ${g?"got":""}"><div class="e">${g?c.e:"🔒"}</div><h3>${c.t}</h3>
-   <p>${g?"Unlocked! Print it out.":c.how+" to unlock."}</p>${g?`<button class="btn b-done" data-cert="${c.id}">View certificate</button>`:""}</div>`}).join("");
+   <p>${g?"Unlocked! Print it out.":c.how+" to unlock."}</p>${g?`<button class="btn y" data-cert="${c.id}">View certificate</button>`:""}</div>`}).join("");
 }
 function showCert(id){const c=CERTS.find(x=>x.id===id);const d=new Date().toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"});
   $("certBody").innerHTML=`<div class="cbot2">🤖</div><div class="cseal">${c.e}</div><div class="ctop">Certificate of achievement</div><div class="ctitle">${c.title}</div>
@@ -329,8 +437,7 @@ function showCert(id){const c=CERTS.find(x=>x.id===id);const d=new Date().toLoca
    <div class="cbot"><div>${d}<br>Date</div><div>Robot Mission HQ<br>Chief Engineer</div></div>`;
   $("certModal").classList.add("show")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cert]");if(b)showCert(b.dataset.cert)});
-function renderAll(){renderPilot();renderMissions();renderBadges();renderCerts();renderSetup();
-  $("tagline").textContent=(S.name?"Welcome, "+S.name+"! ":"")+"Build it. Code it. Beat every mission."}
+function renderAll(){renderPilot();renderMissions();renderBadges();renderCerts();renderSetup()}
 
 function badgeSnapshot(){return BADGES.filter(b=>b.test(S)).map(b=>b.id)}
 function afterChange(before,msg){
@@ -339,7 +446,7 @@ function afterChange(before,msg){
   const newBadges=badgeSnapshot().filter(b=>!before.badges.includes(b));
   const nr=rankFor(xp()).r[1];
   if(nr!==oldRank) msg="🎖️ RANK UP! You're now a "+nr+"!";
-  else if(newBadges.includes("champ")||newBadges.includes("builder")){msg="🏆 CERTIFICATE UNLOCKED! Check the Badges tab!"}
+  else if(newBadges.includes("champ")||newBadges.includes("builder")){msg="🏆 Certificate unlocked! Check the Badges tab."}
   else if(newBadges.length){const b=BADGES.find(x=>x.id===newBadges[0]);msg=b.e+" New badge: "+b.n+"!"}
   if(msg){toast(msg);boom()}
 }
@@ -367,14 +474,14 @@ document.addEventListener("change",e=>{
 document.addEventListener("input",e=>{
   const c=e.target.dataset.custom; if(c){S.custom[c]=e.target.value;save()}
 });
-$("pilotName").addEventListener("input",e=>{S.name=e.target.value;save();$("tagline").textContent=(S.name?"Welcome, "+S.name+"! ":"")+"Build it. Code it. Beat every mission."});
+$("pilotName").addEventListener("input",e=>{S.name=e.target.value;save();$("heroName").textContent=S.name||"Engineer"});
 $("printCert").addEventListener("click",()=>window.print());
 $("closeCert").addEventListener("click",()=>$("certModal").classList.remove("show"));
-$("avatar").addEventListener("click",()=>{S.avatar=(S.avatar+1)%AVATARS.length;save();renderPilot()});
-document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
-  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
-  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.id==="tab-"+b.dataset.tab));
-}));
+function goTab(t){document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.tab===t));
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.id==="tab-"+t));
+  try{sessionStorage.setItem("hqTab",t)}catch(e){}}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>goTab(b.dataset.tab)));
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){goTab(g.dataset.go);document.querySelector("nav").scrollIntoView({behavior:"smooth"})}});
 $("reset").addEventListener("click",()=>{if(confirmReset()){S=blank();save();renderAll()}});
 let resetArmed=false;
 function confirmReset(){ if(resetArmed){resetArmed=false;$("reset").textContent="Reset everything";return true}
@@ -385,18 +492,16 @@ function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");cle
 
 // Confetti
 const cc=$("confetti"),cx=cc.getContext("2d");let parts=[],raf=null;
-function size(){cc.width=innerWidth;cc.height=innerHeight;sc.width=innerWidth;sc.height=innerHeight;drawStars()}
-function boom(){const cols=["#ffc83d","#4d8dff","#2fd38b","#ff5d6c","#a77bff"];
+function size(){cc.width=innerWidth;cc.height=innerHeight}
+function boom(){const cols=["#ffc83d","#ffffff","#36e07e","#ff6b5e","#9cc8ff"];
   for(let i=0;i<140;i++)parts.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:Math.random()*-12-4,r:Math.random()*6+4,c:cols[i%5],a:Math.random()*6,l:0});
   if(!raf)tick()}
 function tick(){cx.clearRect(0,0,cc.width,cc.height);
   parts.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=.2;p.l++;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()});
   parts=parts.filter(p=>p.y<cc.height+20&&p.l<240); raf=parts.length?requestAnimationFrame(tick):null; if(!raf)cx.clearRect(0,0,cc.width,cc.height)}
-// Stars
-const sc=$("stars"),sx=sc.getContext("2d");
-function drawStars(){sx.clearRect(0,0,sc.width,sc.height);for(let i=0;i<110;i++){sx.globalAlpha=Math.random()*.7+.2;sx.fillStyle="#fff";sx.beginPath();sx.arc(Math.random()*sc.width,Math.random()*sc.height,Math.random()*1.4+.3,0,7);sx.fill()}}
 addEventListener("resize",size); size();
 renderAll();
+try{const t=sessionStorage.getItem("hqTab");if(t)goTab(t)}catch(e){}
 </script>
 </body>
 </html>
