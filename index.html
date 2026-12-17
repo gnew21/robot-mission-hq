@@ -94,6 +94,36 @@
   #toast{position:fixed;left:50%;top:24px;transform:translate(-50%,calc(-100% - 60px));background:var(--yellow);color:#1b1b3a;font-family:"Fredoka",system-ui,sans-serif;font-size:20px;padding:14px 22px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .4s cubic-bezier(.2,1.5,.4,1);z-index:50;text-align:center;max-width:90vw}
   #toast.show{transform:translate(-50%,0)}
   #confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+  .certs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+  @media(max-width:560px){.certs{grid-template-columns:1fr}}
+  .cert-card{background:var(--panel);border:2px dashed var(--line);border-radius:18px;padding:16px;text-align:center}
+  .cert-card.got{border:2px solid var(--yellow);background:linear-gradient(160deg,#2a2a5e,#3a2a1e)}
+  .cert-card .e{font-size:42px}
+  .cert-card h3{margin:4px 0;font-size:18px}
+  .cert-card p{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .sect{font-family:"Fredoka",system-ui,sans-serif;font-size:20px;margin:6px 0 10px}
+  #certModal{position:fixed;inset:0;background:rgba(5,8,25,.85);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+  #certModal.show{display:flex}
+  .cert{background:#fffdf5;color:#1b2a4a;width:min(760px,100%);aspect-ratio:1.414;border-radius:12px;padding:5% 6%;position:relative;text-align:center;
+    border:10px solid #1b2a4a;box-shadow:inset 0 0 0 4px #ffc83d;display:flex;flex-direction:column;justify-content:center}
+  .cert .ctop{font-family:"Fredoka",system-ui,sans-serif;letter-spacing:4px;text-transform:uppercase;color:#2f6fed;font-size:clamp(11px,2vw,15px)}
+  .cert .ctitle{font-family:"Fredoka",system-ui,sans-serif;font-size:clamp(26px,5.5vw,48px);margin:2% 0;color:#1b2a4a}
+  .cert .cpres{font-size:clamp(12px,2vw,16px);color:#5b6475}
+  .cert .cname{font-family:"Fredoka",system-ui,sans-serif;font-size:clamp(34px,8vw,68px);color:#e0a400;margin:1% 0;line-height:1.1}
+  .cert .cfor{font-size:clamp(13px,2.2vw,18px);max-width:80%;margin:0 auto}
+  .cert .cbot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:5%;font-size:clamp(11px,1.8vw,14px);color:#5b6475}
+  .cert .cbot div{border-top:2px solid #1b2a4a;padding-top:4px;min-width:30%}
+  .cert .cseal{position:absolute;right:5%;top:6%;font-size:clamp(34px,7vw,60px)}
+  .cert .cbot2{position:absolute;left:5%;top:6%;font-size:clamp(34px,7vw,60px)}
+  .modal-btns{position:fixed;bottom:18px;left:0;right:0;display:flex;gap:10px;justify-content:center;z-index:61}
+  @media print{
+    body *{visibility:hidden}
+    #certModal,#certModal .cert,#certModal .cert *{visibility:visible}
+    #certModal{position:absolute;inset:0;background:white;display:flex!important;padding:0}
+    .modal-btns{display:none!important}
+    @page{size:A4 landscape;margin:10mm}
+    .cert{width:100%;box-shadow:inset 0 0 0 4px #ffc83d}
+  }
   footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
   .reset{background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px}
 </style>
@@ -102,12 +132,14 @@
 <canvas id="stars"></canvas>
 <canvas id="confetti"></canvas>
 <div id="toast"></div>
+<div id="certModal"><div class="cert" id="certBody"></div>
+  <div class="modal-btns"><button class="btn b-done" id="printCert">🖨️ Print it</button><button class="btn b-hint" id="closeCert">Close</button></div></div>
 
 <div class="wrap">
   <header>
     <div class="logo">🤖</div>
     <h1>Robot <span>Mission</span> HQ</h1>
-    <p class="tagline">Build it. Code it. Beat every mission.</p>
+    <p class="tagline" id="tagline">Build it. Code it. Beat every mission.</p>
   </header>
 
   <section class="pilot">
@@ -127,7 +159,7 @@
   </nav>
 
   <div class="tab on" id="tab-missions"><div id="missionList"></div></div>
-  <div class="tab" id="tab-badges"><div class="badges" id="badgeList"></div></div>
+  <div class="tab" id="tab-badges"><div class="sect">🏆 Certificates</div><div class="certs" id="certList"></div><div class="sect">🏅 Badges</div><div class="badges" id="badgeList"></div></div>
   <div class="tab" id="tab-setup"><div id="setupList"></div></div>
 
   <footer>
@@ -222,7 +254,7 @@ const SETUP = [
 const KEY="robotMissionHQ.v1";
 const AVATARS=["🦾","🤖","👾","🚀","🦖","🐙","🧠","⚡"];
 let S = load();
-function blank(){return {name:"",avatar:0,done:{},bonus:{},open:"lights",setup:{},custom:{goal:"",hint:"",bonus:""}}}
+function blank(){return {name:"Hawke",avatar:0,done:{},bonus:{},open:"lights",setup:{},custom:{goal:"",hint:"",bonus:""}}}
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));return v?Object.assign(blank(),v):blank()}catch(e){return blank()}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function done(s){return Object.keys(s.done).length}
@@ -281,7 +313,24 @@ function renderSetup(){
   $("setupList").innerHTML=SETUP.map(g=>`<div class="stage"><h3>${g.t}</h3>${g.warn?`<div class="warn">⚠️ ${g.warn}</div>`:""}${g.items.map(it=>{const id="s"+(k++);return `<label class="chk ${S.setup[id]?"ok":""}"><input type="checkbox" data-setup="${id}" ${S.setup[id]?"checked":""}><span>${it}</span></label>`}).join("")}</div>`).join("")
    +`<p class="note">Each tick is worth +10 XP. Need more detail? Check the printed setup guide or the kit's booklet.</p>`;
 }
-function renderAll(){renderPilot();renderMissions();renderBadges();renderSetup()}
+const CERTS=[
+  {id:"build",e:"🔧",t:"Master Builder",how:"Tick off every step in the Build tab",test:s=>buildDone(s),
+   title:"Master Builder",for:"for successfully building the ACEBOTT Robot Arm Car, from the first screw to the final claw."},
+  {id:"champ",e:"🏆",t:"Robot Champion",how:"Beat all 10 missions",test:s=>done(s)>=MISSIONS.length,
+   title:"Robot Champion",for:"for completing every mission in Robot Mission HQ, and proving to be a true robot engineer."}
+];
+function renderCerts(){
+  $("certList").innerHTML=CERTS.map(c=>{const g=c.test(S);return `<div class="cert-card ${g?"got":""}"><div class="e">${g?c.e:"🔒"}</div><h3>${c.t}</h3>
+   <p>${g?"Unlocked! Print it out.":c.how+" to unlock."}</p>${g?`<button class="btn b-done" data-cert="${c.id}">View certificate</button>`:""}</div>`}).join("");
+}
+function showCert(id){const c=CERTS.find(x=>x.id===id);const d=new Date().toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"});
+  $("certBody").innerHTML=`<div class="cbot2">🤖</div><div class="cseal">${c.e}</div><div class="ctop">Certificate of achievement</div><div class="ctitle">${c.title}</div>
+   <div class="cpres">This certificate is proudly awarded to</div><div class="cname">${esc(S.name||"Engineer")}</div><div class="cfor">${c.for}</div>
+   <div class="cbot"><div>${d}<br>Date</div><div>Robot Mission HQ<br>Chief Engineer</div></div>`;
+  $("certModal").classList.add("show")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cert]");if(b)showCert(b.dataset.cert)});
+function renderAll(){renderPilot();renderMissions();renderBadges();renderCerts();renderSetup();
+  $("tagline").textContent=(S.name?"Welcome, "+S.name+"! ":"")+"Build it. Code it. Beat every mission."}
 
 function badgeSnapshot(){return BADGES.filter(b=>b.test(S)).map(b=>b.id)}
 function afterChange(before,msg){
@@ -290,6 +339,7 @@ function afterChange(before,msg){
   const newBadges=badgeSnapshot().filter(b=>!before.badges.includes(b));
   const nr=rankFor(xp()).r[1];
   if(nr!==oldRank) msg="🎖️ RANK UP! You're now a "+nr+"!";
+  else if(newBadges.includes("champ")||newBadges.includes("builder")){msg="🏆 CERTIFICATE UNLOCKED! Check the Badges tab!"}
   else if(newBadges.length){const b=BADGES.find(x=>x.id===newBadges[0]);msg=b.e+" New badge: "+b.n+"!"}
   if(msg){toast(msg);boom()}
 }
@@ -317,7 +367,9 @@ document.addEventListener("change",e=>{
 document.addEventListener("input",e=>{
   const c=e.target.dataset.custom; if(c){S.custom[c]=e.target.value;save()}
 });
-$("pilotName").addEventListener("input",e=>{S.name=e.target.value;save()});
+$("pilotName").addEventListener("input",e=>{S.name=e.target.value;save();$("tagline").textContent=(S.name?"Welcome, "+S.name+"! ":"")+"Build it. Code it. Beat every mission."});
+$("printCert").addEventListener("click",()=>window.print());
+$("closeCert").addEventListener("click",()=>$("certModal").classList.remove("show"));
 $("avatar").addEventListener("click",()=>{S.avatar=(S.avatar+1)%AVATARS.length;save();renderPilot()});
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
