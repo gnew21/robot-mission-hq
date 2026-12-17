@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Robot Mission HQ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1d4f91">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mission HQ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=DM+Sans:wght@400;500;700&family=Lora:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
@@ -51,11 +59,27 @@
   .xptext{font-size:12px;margin-top:4px;opacity:.85}
 
   /* Nav */
-  nav{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 20px;border:2px solid var(--line)}
+  nav{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0 20px;border:2px solid var(--line)}
   nav button{font-family:"Poppins";font-weight:700;font-size:16px;padding:12px 6px;border:none;border-right:2px solid var(--line);background:transparent;color:#fff;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center}
   nav button:last-child{border-right:none}
   nav button .n{display:inline-flex;width:24px;height:24px;border:1.5px solid currentColor;align-items:center;justify-content:center;font-size:12px}
   nav button.on{background:var(--yellow);color:var(--ink)}
+  @media(max-width:560px){nav button{font-size:14px;padding:11px 2px;gap:5px}nav button .n{width:20px;height:20px;font-size:11px}}
+  /* Help */
+  .links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+  @media(max-width:560px){.links{grid-template-columns:1fr}}
+  .lk{display:block;border:2px solid var(--line);padding:14px 16px;color:#fff;text-decoration:none;background:rgba(22,62,116,.45);transition:background .15s}
+  .lk:hover{background:rgba(255,255,255,.1)}
+  .lk .lt{font-family:"Poppins";font-weight:700;font-size:17px}
+  .lk .ld{font-size:14px;opacity:.85;margin-top:3px;line-height:1.4}
+  .lk .lgo{color:var(--yellow);font-family:"Poppins";font-weight:700;font-size:13px;margin-top:8px}
+  .tips{list-style:none;padding:0;margin:0 0 22px}
+  .tips li{border-left:4px solid var(--yellow);padding:8px 12px;margin-bottom:10px;background:rgba(22,62,116,.45);font-size:15.5px;line-height:1.45}
+  .fix{width:100%;border-collapse:collapse;margin-bottom:22px;font-size:15px}
+  .fix th{text-align:left;background:#fff;color:var(--ink);font-family:"Poppins";padding:9px 12px;font-size:13px;letter-spacing:1px;text-transform:uppercase}
+  .fix td{border:1.5px solid rgba(255,255,255,.5);padding:9px 12px;vertical-align:top;line-height:1.4}
+  .fix td:first-child{font-weight:700;width:38%}
+  .homescreen{border:2px dashed var(--yellow);padding:14px 16px;font-size:15px;line-height:1.5}
   .tab{display:none}.tab.on{display:block;animation:fade .3s}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}}
   .sect{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
@@ -249,6 +273,7 @@
     <button class="on" data-tab="setup"><span class="n">1</span>Build</button>
     <button data-tab="missions"><span class="n">2</span>Missions</button>
     <button data-tab="badges"><span class="n">3</span>Badges</button>
+    <button data-tab="help"><span class="n">?</span>Help</button>
   </nav>
 
   <div class="tab on" id="tab-setup">
@@ -259,12 +284,47 @@
     <div class="sect"><h2>Missions</h2><div class="rule"></div></div>
     <div id="buildBanner"></div>
     <div id="missionList"></div>
+    <div class="mission locked" style="opacity:.8"><div class="mhead" style="cursor:default"><div class="mnum">+</div><div class="mtitle"><h3>Mission Pack 2</h3><div class="meta">Coming soon. Beat all 10 missions first!</div></div><div class="micon">📦</div></div></div>
   </div>
   <div class="tab" id="tab-badges">
     <div class="sect"><h2>Certificates</h2><div class="rule"></div></div>
     <div class="certs" id="certList"></div>
     <div class="sect"><h2>Badges</h2><div class="rule"></div></div>
     <div class="badges" id="badgeList"></div>
+
+  </div>
+  <div class="tab" id="tab-help">
+    <div class="sect"><h2>Stuck? Start here</h2><div class="rule"></div></div>
+    <div class="links">
+      <a class="lk" href="https://www.youtube.com/results?search_query=ACEBOTT+QD001+assembly" target="_blank" rel="noopener"><div class="lt">Car build videos</div><div class="ld">Acebott's step-by-step videos for building the car (QD001).</div><div class="lgo">Open YouTube →</div></a>
+      <a class="lk" href="https://www.youtube.com/results?search_query=ACEBOTT+QD007+robot+arm" target="_blank" rel="noopener"><div class="lt">Arm build videos</div><div class="ld">Videos for the robot arm (QD007). Watch each step before doing it.</div><div class="lgo">Open YouTube →</div></a>
+      <a class="lk" href="https://www.dropbox.com/scl/fo/892ydm4qyqw7e10oup40h/h?rlkey=mpj2z55dpa4maa1x75i8ei5eb&amp;dl=0" target="_blank" rel="noopener"><div class="lt">Official manuals and code</div><div class="ld">Acebott's PDF tutorials and example code for the car.</div><div class="lgo">Open Dropbox →</div></a>
+      <a class="lk" href="https://acebott.com/acecode" target="_blank" rel="noopener"><div class="lt">ACECode (coding app)</div><div class="ld">Drag-and-drop block coding. Open it in Chrome, not Safari.</div><div class="lgo">Open ACECode →</div></a>
+    </div>
+
+    <div class="sect"><h2>Tips from other builders</h2><div class="rule"></div></div>
+    <ul class="tips">
+      <li><b>Slow the video down.</b> In YouTube settings, set the speed to 0.75. One dad said that's how his son built the car on his own.</li>
+      <li><b>Trust the pictures.</b> Some buyers found the parts list in the videos was sometimes wrong. If they don't match, go with what the picture shows.</li>
+      <li><b>Label the arm wires.</b> The arm's plugs aren't clearly numbered. Put a bit of masking tape on each wire and write which joint it goes to.</li>
+      <li><b>Pause and compare.</b> After each step, hold the robot next to the screen and check it looks the same before moving on.</li>
+    </ul>
+
+    <div class="sect"><h2>Quick fixes</h2><div class="rule"></div></div>
+    <table class="fix">
+      <tr><th>Problem</th><th>Try this</th></tr>
+      <tr><td>Computer can't find the robot</td><td>Try a different USB cable. Use Chrome, not Safari.</td></tr>
+      <tr><td>Car spins or drifts</td><td>Check the wheels make an X pattern from above.</td></tr>
+      <tr><td>One wheel won't turn</td><td>Check that motor's plug is pushed in.</td></tr>
+      <tr><td>Nothing happens</td><td>Charged batteries, the right way round, switch on.</td></tr>
+      <tr><td>Arm jerks or buzzes</td><td>Switch off straight away. Redo the middle-position step for that joint.</td></tr>
+      <tr><td>Upload fails</td><td>Robot switched on with charged batteries. Then try holding the BOOT button while you click Upload.</td></tr>
+      <tr><td>App won't connect</td><td>Join the ACEBOTT Wi-Fi network, not your home Wi-Fi.</td></tr>
+    </table>
+
+    <div class="sect"><h2>Make it an app</h2><div class="rule"></div></div>
+    <div class="homescreen"><b>On an iPad or iPhone:</b> open this page in Safari, tap the Share button, then <b>Add to Home Screen</b>. Mission HQ gets its own robot icon.<br><b>On Android:</b> tap the ⋮ menu in Chrome, then <b>Add to Home screen</b>.</div>
+    <p class="note">Still stuck? Ask Gabe, or email Acebott at support@acebott.com.</p>
   </div>
 </div>
 <footer>Progress saves on this device. <button class="reset" id="reset">Reset everything</button></footer>
